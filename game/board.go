@@ -57,8 +57,8 @@ func (b *Board) CalcAdjacents() {
 				continue
 			}
 			var count int
-			for x := -1; x<=1; x++ {
-				for y := -1; y<=1; y++ {
+			for x := -1; x <= 1; x++ {
+				for y := -1; y <= 1; y++ {
 					if b.OutOfBounds(i+x, j+y) {
 						continue
 					}
@@ -73,7 +73,7 @@ func (b *Board) CalcAdjacents() {
 }
 
 func (b *Board) OutOfBounds(x, y int) bool {
-	return x<0 || y<0 || x>b.Size-1 || y>b.Size-1
+	return x < 0 || y < 0 || x > b.Size-1 || y > b.Size-1
 }
 
 func (b *Board) PrintDebugBoard() {
@@ -134,7 +134,7 @@ func (b *Board) Reveal(x, y int) error {
 }
 
 func (b *Board) Flag(x, y int) error {
-	if x < 0 || y < 0 || x > b.Size-1 || y > b.Size-1 {
+	if b.OutOfBounds(x, y) {
 		return fmt.Errorf("invalid coordinates to flag: (%d,%d)", x, y)
 	}
 	cell := &b.Cells[y][x]
