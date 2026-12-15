@@ -46,52 +46,27 @@ func (b *Board) PlaceMines(mines int) error {
 func (b *Board) CalcAdjacents() {
 	for i := range b.Cells {
 		for j, cell := range b.Cells[i] {
+			if cell.Mine {
+				continue
+			}
 			var count int
-			if !cell.Mine {
-				if j != 0 {
-					if b.Cells[i][j-1].Mine {
-						count += 1
+			for x := -1; x<=1; x++ {
+				for y := -1; y<=1; y++ {
+					if b.OutOfBounds(i+x, j+y) {
+						continue
 					}
-				}
-				if j != b.Size-1 {
-					if b.Cells[i][j+1].Mine {
-						count += 1
-					}
-				}
-				if i != 0 {
-					if b.Cells[i-1][j].Mine {
-						count += 1
-					}
-					if j != 0 {
-						if b.Cells[i-1][j-1].Mine {
-							count += 1
-						}
-					}
-					if j != b.Size-1 {
-						if b.Cells[i-1][j+1].Mine {
-							count += 1
-						}
-					}
-				}
-				if i != b.Size-1 {
-					if b.Cells[i+1][j].Mine {
-						count += 1
-					}
-					if j != 0 {
-						if b.Cells[i+1][j-1].Mine {
-							count += 1
-						}
-					}
-					if j != b.Size-1 {
-						if b.Cells[i+1][j+1].Mine {
-							count += 1
-						}
+					if b.Cells[i+x][j+y].Mine {
+						count++
 					}
 				}
 			}
 			b.Cells[i][j].Around = count
 		}
 	}
+}
+
+func (b *Board) OutOfBounds(x, y int) bool {
+	return x<0 || y<0 || x>b.Size-1 || y>b.Size-1
 }
 
 func (b *Board) PrintDebugBoard() {
