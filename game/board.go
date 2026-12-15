@@ -78,11 +78,11 @@ func (b *Board) OutOfBounds(x, y int) bool {
 
 func (b *Board) PrintDebugBoard() {
 	for i := range b.Cells {
-		for j := range b.Cells[i] {
-			if b.Cells[i][j].Mine {
+		for _, cell := range b.Cells[i] {
+			if cell.Mine {
 				fmt.Print("X ")
-			} else if b.Cells[i][j].Revealed {
-				fmt.Print(b.Cells[i][j].Around, " ")
+			} else if cell.Revealed {
+				fmt.Print(cell.Around, " ")
 			} else {
 				fmt.Print("_ ")
 			}
@@ -98,16 +98,17 @@ func (b *Board) Reveal(x, y int) error {
 	if x > b.Size-1 || y > b.Size-1 || x < 0 || y < 0 {
 		return fmt.Errorf("invalid coordinates to reveal: (%d,%d)", x, y)
 	}
-	if b.Cells[y][x].Flagged || b.Cells[y][x].Revealed {
+	cell := &b.Cells[y][x]
+	if cell.Flagged || cell.Revealed {
 		return nil
 	}
-	if b.Cells[y][x].Mine {
+	if cell.Mine {
 		b.Lost = true
 		return nil
 	}
-	b.Cells[y][x].Revealed = true
+	cell.Revealed = true
 	b.RevealCount++
-	if b.Cells[y][x].Around == 0 {
+	if cell.Around == 0 {
 		if y != 0 {
 			if !b.Cells[y-1][x].Revealed {
 				b.Reveal(x, y-1)
@@ -136,15 +137,16 @@ func (b *Board) Flag(x, y int) error {
 	if x < 0 || y < 0 || x > b.Size-1 || y > b.Size-1 {
 		return fmt.Errorf("invalid coordinates to flag: (%d,%d)", x, y)
 	}
-	if b.Cells[y][x].Revealed {
+	cell := &b.Cells[y][x]
+	if cell.Revealed {
 		return nil
 	}
-	if b.Cells[y][x].Flagged {
-		b.Cells[y][x].Flagged = false
+	if cell.Flagged {
+		cell.Flagged = false
 		b.FlagCount--
 		return nil
 	}
-	b.Cells[y][x].Flagged = true
+	cell.Flagged = true
 	b.FlagCount++
 	return nil
 }
