@@ -5,6 +5,13 @@ import (
 	"math/rand"
 )
 
+type Cell struct {
+	Mine     bool
+	Revealed bool
+	Flagged  bool
+	Around   int
+}
+
 type Board struct {
 	Size        int
 	Cells       [][]Cell
